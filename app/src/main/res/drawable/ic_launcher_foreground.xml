@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A play button, struck through. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,38 L70,54 L45,70 Z" />
+    <path
+        android:pathData="M36,36 L72,72"
+        android:strokeWidth="13"
+        android:strokeColor="@color/stop_red" />
+    <path
+        android:pathData="M36,36 L72,72"
+        android:strokeWidth="5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+</vector>

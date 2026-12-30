@@ -1,0 +1,175 @@
+package com.miizix.bullshitblocker.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ShortVideoDetectorTest {
+
+    private val everything = Platform.entries.toSet()
+
+    private fun detect(screen: Screen, blocked: Set<Platform> = everything) =
+        ShortVideoDetector.detect(screen, blocked)
+
+    // Player
+
+    @Test
+    fun `YouTube Shorts player is detected`() {
+        val screen = FakeScreen(YOUTUBE, "$YOUTUBE:id/reel_recycler" to Node(bounds = FULL_SCREEN))
+        assertEquals(Detection(Platform.YOUTUBE_SHORTS, wholeApp = false), detect(screen))
+    }
+
+    @Test
+    fun `Instagram Reels player is detected`() {
+        val screen = FakeScreen(INSTAGRAM, "$INSTAGRAM:id/clips_viewer_view_pager" to Node(bounds = FULL_SCREEN))
+        assertEquals(Detection(Platform.INSTAGRAM_REELS, wholeApp = false), detect(screen))
+    }
+
+    @Test
+    fun `Snapchat Spotlight player is detected`() {
+        val screen = FakeScreen(SNAPCHAT, "$SNAPCHAT:id/spotlight_container" to Node(bounds = FULL_SCREEN))
+        assertEquals(Detection(Platform.SNAPCHAT_SPOTLIGHT, wholeApp = false), detect(screen))
+    }
+
+    @Test
+    fun `regular YouTube video is left alone`() {
+        assertNull(detect(FakeScreen(YOUTUBE, "$YOUTUBE:id/watch_player" to Node(bounds = FULL_SCREEN))))
+    }
+
+    @Test
+    fun `player kept off screen is ignored`() {
+        val node = Node(isVisible = false, bounds = FULL_SCREEN)
+        assertNull(detect(FakeScreen(INSTAGRAM, "$INSTAGRAM:id/clips_viewer_view_pager" to node)))
+    }
+
+    @Test
+    fun `small preview in a feed is ignored`() {
+        val node = Node(bounds = Bounds(0, 800, 1080, 1600))
+        assertNull(detect(FakeScreen(YOUTUBE, "$YOUTUBE:id/reel_recycler" to node)))
+    }
+
+    @Test
+    fun `player filling half of a split screen is detected`() {
+        val half = Bounds(0, 1200, 1080, 2400)
+        val screen = FakeScreen(YOUTUBE, "$YOUTUBE:id/reel_recycler" to Node(bounds = half), bounds = half)
+        assertEquals(Platform.YOUTUBE_SHORTS, detect(screen)?.platform)
+    }
+
+    // Tabs
+
+    @Test
+    fun `selected Shorts tab is detected without any known view id`() {
+        val tab = Node(description = "Shorts", isSelected = true, bounds = BOTTOM_TAB)
+        assertEquals(Platform.YOUTUBE_SHORTS, detect(FakeScreen(YOUTUBE, null to tab))?.platform)
+    }
+
+    @Test
+    fun `Shorts tab that is not selected is ignored`() {
+        val tab = Node(description = "Shorts", isSelected = false, bounds = BOTTOM_TAB)
+        assertNull(detect(FakeScreen(YOUTUBE, null to tab)))
+    }
+
+    @Test
+    fun `Reels tab of an Instagram profile is ignored`() {
+        val tab = Node(description = "Reels", isSelected = true, bounds = Bounds(270, 900, 540, 1000))
+        assertNull(detect(FakeScreen(INSTAGRAM, null to tab)))
+    }
+
+    @Test
+    fun `another selected tab mentioning Shorts is ignored`() {
+        val tab = Node(description = "No more Shorts please", isSelected = true, bounds = BOTTOM_TAB)
+        assertNull(detect(FakeScreen(YOUTUBE, null to tab)))
+    }
+
+    @Test
+    fun `Facebook Reels tab is detected at the top of the screen in French and English`() {
+        for (description in listOf("Reels, onglet 2 sur 6", "Reels, tab 2 of 6")) {
+            val tab = Node(description = description, isSelected = true, bounds = Bounds(180, 200, 360, 320))
+            assertEquals(Platform.FACEBOOK_REELS, detect(FakeScreen(FACEBOOK, null to tab))?.platform)
+        }
+    }
+
+    @Test
+    fun `Reels tab of a Facebook profile is ignored`() {
+        val tab = Node(text = "Reels", isSelected = true, bounds = Bounds(270, 900, 540, 1000))
+        assertNull(detect(FakeScreen(FACEBOOK, null to tab)))
+    }
+
+    // Whole apps
+
+    @Test
+    fun `TikTok is blocked entirely`() {
+        assertEquals(
+            Detection(Platform.TIKTOK, wholeApp = true),
+            detect(FakeScreen("com.zhiliaoapp.musically")),
+        )
+    }
+
+    // Browsers
+
+    @Test
+    fun `short videos are detected in every known browser`() {
+        Catalog.browserAddressBars.forEach { (browser, addressBar) ->
+            val screen = FakeScreen(browser, addressBar to Node(text = "m.youtube.com/shorts/abc"))
+            assertEquals(Detection(Platform.YOUTUBE_SHORTS, wholeApp = false), detect(screen), browser)
+        }
+    }
+
+    @Test
+    fun `address being typed is ignored`() {
+        val screen = FakeScreen(CHROME, "$CHROME:id/url_bar" to Node(text = "tiktok.com", isFocused = true))
+        assertNull(detect(screen))
+    }
+
+    // Settings
+
+    @Test
+    fun `allowed platform is left alone in its app and on the web`() {
+        val blocked = everything - Platform.TIKTOK
+        assertNull(detect(FakeScreen("com.zhiliaoapp.musically"), blocked))
+        assertNull(detect(FakeScreen(CHROME, "$CHROME:id/url_bar" to Node(text = "tiktok.com")), blocked))
+    }
+
+    @Test
+    fun `unknown app is left alone`() {
+        assertNull(detect(FakeScreen("com.example.notes")))
+    }
+
+    @Test
+    fun `only apps of blocked platforms and browsers are watched`() {
+        val packages = ShortVideoDetector.packagesToWatch(setOf(Platform.INSTAGRAM_REELS))
+        assertTrue(INSTAGRAM in packages)
+        assertTrue(CHROME in packages)
+        assertFalse(YOUTUBE in packages)
+    }
+
+    @Test
+    fun `nothing is watched when nothing is blocked`() {
+        assertEquals(emptySet(), ShortVideoDetector.packagesToWatch(emptySet()))
+    }
+
+    private class FakeScreen(
+        override val packageName: String,
+        private vararg val nodes: Pair<String?, Node>,
+        override val bounds: Bounds = FULL_SCREEN,
+    ) : Screen {
+        override fun nodesById(viewId: String) = nodes.filter { it.first == viewId }.map { it.second }
+
+        override fun nodesByText(text: String) = nodes.map { it.second }.filter {
+            it.text.orEmpty().contains(text, ignoreCase = true) ||
+                it.description.orEmpty().contains(text, ignoreCase = true)
+        }
+    }
+
+    private companion object {
+        const val YOUTUBE = "com.google.android.youtube"
+        const val INSTAGRAM = "com.instagram.android"
+        const val FACEBOOK = "com.facebook.katana"
+        const val SNAPCHAT = "com.snapchat.android"
+        const val CHROME = "com.android.chrome"
+        val FULL_SCREEN = Bounds(0, 0, 1080, 2400)
+        val BOTTOM_TAB = Bounds(216, 2140, 432, 2280)
+    }
+}

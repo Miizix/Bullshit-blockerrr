@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="stop_red">#C8102E</color>
+    <color name="on_stop_red">#FFFFFF</color>
+    <color name="window_background">#F4F5F7</color>
+</resources>
