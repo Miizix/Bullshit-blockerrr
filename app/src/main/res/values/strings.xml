@@ -7,6 +7,7 @@
 
     <string name="platform_youtube_shorts">YouTube Shorts</string>
     <string name="platform_instagram_reels">Instagram Reels</string>
+    <string name="platform_instagram_feed_videos">Vidéos du fil Instagram</string>
     <string name="platform_tiktok">TikTok</string>
     <string name="platform_facebook_reels">Facebook Reels</string>
     <string name="platform_snapchat_spotlight">Snapchat Spotlight</string>
@@ -14,6 +15,7 @@
 
     <string name="scope_youtube_shorts">Les vidéos normales restent accessibles</string>
     <string name="scope_instagram_reels">Messages, stories et fil restent accessibles</string>
+    <string name="scope_instagram_feed_videos">Un cache les recouvre pendant que tu défiles. Encore à l\'essai</string>
     <string name="scope_tiktok">Toute l\'app et le site</string>
     <string name="scope_facebook_reels">Onglet Reels et site. Un reel ouvert depuis le fil peut passer</string>
     <string name="scope_snapchat_spotlight">Messages et stories restent accessibles</string>
@@ -38,6 +40,16 @@
 
     <string name="platforms_title">Ce qui est bloqué</string>
 
-    <string name="overlay_title">%1$s\u00A0?\nC\'est non.</string>
-    <string name="overlay_count">%1$d fois aujourd\'hui</string>
+    <!-- "YouTube Shorts · blocage n° 12 aujourd'hui" -->
+    <string name="overlay_caption">%1$s · blocage n°\u00A0%2$d aujourd\'hui</string>
+    <string name="feed_cover_label">Vidéo cachée</string>
+
+    <string name="analysis_title">Une vidéo passe quand même\u00A0?</string>
+    <string name="analysis_explanation">Lance l\'analyse, ouvre l\'app concernée et reste sur la vidéo. Au bout de 15\u00A0secondes, un rapport s\'ouvre ici.</string>
+    <string name="analysis_start">Analyser un écran</string>
+    <string name="analysis_waiting">Analyse en cours. Reste sur la vidéo\u2026</string>
+    <string name="analysis_done_title">Rapport prêt</string>
+    <string name="analysis_done_explanation">Il décrit comment l\'écran est construit, pour corriger la détection. Il ne contient ni texte, ni pseudo, ni image. Rien n\'est envoyé tant que tu ne le partages pas.</string>
+    <string name="analysis_share">Partager le rapport</string>
+    <string name="analysis_discard">Supprimer</string>
 </resources>

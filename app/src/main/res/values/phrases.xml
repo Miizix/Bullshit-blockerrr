@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="phrases">
+        <item>Ton cerveau te remercie. Ton pouce, lui, boude.</item>
+        <item>Encore une\u00A0? Tes neurones ont voté contre.</item>
+        <item>«\u00A0Juste 5 minutes\u00A0», disait-on il y a 2 heures.</item>
+        <item>Bien tenté, petit pouce.</item>
+        <item>Un neurone vient d\'être sauvé. Il t\'embrasse.</item>
+        <item>Rien à voir ici. Littéralement.</item>
+        <item>Spoiler\u00A0: le chat tombe de l\'étagère.</item>
+        <item>Ton futur toi vient de t\'applaudir.</item>
+        <item>L\'algorithme pleure. Laisse-le pleurer.</item>
+        <item>Respire. Cligne des yeux. Voilà, te revoilà.</item>
+        <item>Même ton chargeur en a marre.</item>
+        <item>Tu allais faire quoi, déjà, avant ça\u00A0?</item>
+        <item>C\'est non. Mais c\'était bien demandé.</item>
+        <item>Le scroll infini a une fin. C\'est moi.</item>
+        <item>Cerveau en pleine muscu. Ne pas déranger.</item>
+        <item>Dehors, les graphismes sont dingues.</item>
+        <item>Erreur 404\u00A0: intérêt de la vidéo introuvable.</item>
+        <item>Einstein n\'avait pas TikTok. Coïncidence\u00A0?</item>
+        <item>Félicitations, tu viens de gagner 45 minutes.</item>
+        <item>Un livre te regarde. Il t\'aime encore.</item>
+        <item>La danse, c\'est mieux en vrai. Personne ne regarde.</item>
+        <item>Vidéo suivante\u00A0: toi, en train de faire un truc cool.</item>
+        <item>Bois un verre d\'eau. Ça, au moins, c\'est utile.</item>
+        <item>Dopamine gratuite en rupture de stock.</item>
+        <item>Ton pouce a déjà couru un marathon ce mois-ci.</item>
+        <item>Ce n\'est pas toi, c\'est l\'algorithme. Enfin, un peu toi.</item>
+        <item>Ici ton cerveau. J\'approuve ce blocage.</item>
+        <item>On avait dit quoi\u00A0?</item>
+        <item>Tu ne rates rien. J\'ai vérifié.</item>
+        <item>Tu pensais vraiment que ça allait passer\u00A0?</item>
+        <item>Allez, on range ce pouce.</item>
+        <item>QI\u00A0: +1. Ne me remercie pas.</item>
+        <item>Un poisson rouge tient 9 secondes. On vise mieux.</item>
+        <item>Retournement de situation\u00A0: tu poses ton téléphone.</item>
+        <item>Cerveau 1, algorithme 0.</item>
+        <item>Le silence, c\'est sous-coté.</item>
+        <item>Elle te manque déjà, cette vidéo\u00A0? Tu vois.</item>
+        <item>J\'ai mangé la vidéo. Elle était fade.</item>
+        <item>Tes neurones font la ola.</item>
+        <item>Pas de vidéo, pas de regrets.</item>
+    </string-array>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The short video that the brain sends flying. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="80dp"
+    android:viewportWidth="48"
+    android:viewportHeight="80">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M8,2 H40 A6,6 0 0 1 46,8 V72 A6,6 0 0 1 40,78 H8 A6,6 0 0 1 2,72 V8 A6,6 0 0 1 8,2 Z"
+        android:strokeWidth="4"
+        android:strokeColor="#1B1B2F"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#E5383B"
+        android:pathData="M17,28 L34,40 L17,52 Z"
+        android:strokeWidth="3"
+        android:strokeColor="#E5383B"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12,66 H28"
+        android:strokeWidth="3"
+        android:strokeColor="#B9BCC7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

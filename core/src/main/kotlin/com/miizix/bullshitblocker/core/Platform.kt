@@ -8,6 +8,7 @@ package com.miizix.bullshitblocker.core
 enum class Platform(val id: String) {
     YOUTUBE_SHORTS("youtube_shorts"),
     INSTAGRAM_REELS("instagram_reels"),
+    INSTAGRAM_FEED_VIDEOS("instagram_feed_videos"),
     TIKTOK("tiktok"),
     FACEBOOK_REELS("facebook_reels"),
     SNAPCHAT_SPOTLIGHT("snapchat_spotlight"),

@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.miizix.bullshitblocker.service.BlockerService
+import com.miizix.bullshitblocker.service.ScreenAnalysis
 import com.miizix.bullshitblocker.ui.BlockerTheme
 import com.miizix.bullshitblocker.ui.MainScreen
 import com.miizix.bullshitblocker.ui.MainUiState
@@ -36,9 +37,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             BlockerTheme {
                 val state by uiState.collectAsStateWithLifecycle(initialValue = null)
+                val analysis by ScreenAnalysis.state.collectAsStateWithLifecycle()
                 state?.let {
                     MainScreen(
                         state = it,
+                        analysis = analysis,
                         // The restriction on apps installed outside of a store came with Android 13.
                         showRestrictedSettingsHelp = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
                         onOpenAccessibilitySettings = {
@@ -55,9 +58,20 @@ class MainActivity : ComponentActivity() {
                         onSetBlocked = { platform, isBlocked ->
                             lifecycleScope.launch { store.setBlocked(platform, isBlocked) }
                         },
+                        onStartAnalysis = {
+                            ScreenAnalysis.request()
+                            moveTaskToBack(true)
+                        },
+                        onShareReport = ::share,
+                        onDiscardReport = ScreenAnalysis::clear,
                     )
                 }
             }
         }
+    }
+
+    private fun share(report: String) {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report)
+        startActivity(Intent.createChooser(send, null))
     }
 }

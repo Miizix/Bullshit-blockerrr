@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/stop_red" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+    <background android:drawable="@color/mascot_background" />
+    <foreground>
+        <inset android:drawable="@drawable/brain" android:inset="21%" />
+    </foreground>
+    <monochrome>
+        <inset android:drawable="@drawable/brain_monochrome" android:inset="21%" />
+    </monochrome>
 </adaptive-icon>

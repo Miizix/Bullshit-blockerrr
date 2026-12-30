@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.miizix.bullshitblocker.R
 import com.miizix.bullshitblocker.core.Platform
+import com.miizix.bullshitblocker.service.ScreenAnalysis
 
 data class MainUiState(
     val isServiceRunning: Boolean,
@@ -50,10 +52,14 @@ data class MainUiState(
 @Composable
 fun MainScreen(
     state: MainUiState,
+    analysis: ScreenAnalysis.State,
     showRestrictedSettingsHelp: Boolean,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenAppInfo: () -> Unit,
     onSetBlocked: (Platform, Boolean) -> Unit,
+    onStartAnalysis: () -> Unit,
+    onShareReport: (String) -> Unit,
+    onDiscardReport: () -> Unit,
 ) {
     Column(
         Modifier
@@ -66,6 +72,11 @@ fun MainScreen(
             Setup(showRestrictedSettingsHelp, onOpenAccessibilitySettings, onOpenAppInfo)
             HorizontalDivider(Modifier.padding(horizontal = 24.dp))
         }
+        // At the top: the user has just been brought back here to see it.
+        if (analysis is ScreenAnalysis.State.Done) {
+            AnalysisReport({ onShareReport(analysis.report) }, onDiscardReport)
+            HorizontalDivider(Modifier.padding(horizontal = 24.dp))
+        }
         SectionTitle(
             stringResource(R.string.platforms_title),
             Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 8.dp),
@@ -76,6 +87,10 @@ fun MainScreen(
                 isBlocked = platform in state.blocked,
                 onSetBlocked = { onSetBlocked(platform, it) },
             )
+        }
+        if (state.isServiceRunning && analysis !is ScreenAnalysis.State.Done) {
+            HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
+            AnalysisRequest(isWaiting = analysis is ScreenAnalysis.State.Waiting, onStartAnalysis)
         }
         Spacer(Modifier.height(24.dp))
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
@@ -184,6 +199,31 @@ private fun PlatformRow(platform: Platform, isBlocked: Boolean, onSetBlocked: (B
         }
         // The whole row is the control.
         Switch(checked = isBlocked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun AnalysisRequest(isWaiting: Boolean, onStart: () -> Unit) {
+    Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
+        SectionTitle(stringResource(R.string.analysis_title), Modifier.padding(bottom = 4.dp))
+        SecondaryText(
+            stringResource(if (isWaiting) R.string.analysis_waiting else R.string.analysis_explanation),
+        )
+        OutlinedButton(onStart, Modifier.padding(top = 12.dp), enabled = !isWaiting) {
+            Text(stringResource(R.string.analysis_start))
+        }
+    }
+}
+
+@Composable
+private fun AnalysisReport(onShare: () -> Unit, onDiscard: () -> Unit) {
+    Column(Modifier.padding(24.dp)) {
+        SectionTitle(stringResource(R.string.analysis_done_title), Modifier.padding(bottom = 4.dp))
+        SecondaryText(stringResource(R.string.analysis_done_explanation))
+        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onShare) { Text(stringResource(R.string.analysis_share)) }
+            TextButton(onDiscard) { Text(stringResource(R.string.analysis_discard)) }
+        }
     }
 }
 

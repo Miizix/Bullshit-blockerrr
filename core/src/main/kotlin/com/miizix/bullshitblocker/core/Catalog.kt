@@ -66,6 +66,35 @@ internal object Catalog {
         ),
     )
 
+    /** Videos that play inside a feed. There is nothing to leave there, so they get covered instead. */
+    class FeedVideos(
+        val platform: Platform,
+        val packageName: String,
+        val viewIds: List<String>,
+        /** How the app announces these videos to blind users. */
+        val descriptionPrefixes: List<String>,
+        /** Views that open on top of the feed, in the same window: covering videos would hide them. */
+        val idsAboveFeed: List<String>,
+    )
+
+    val feedVideos = listOf(
+        FeedVideos(
+            Platform.INSTAGRAM_FEED_VIDEOS,
+            "com.instagram.android",
+            // Reported by other projects, never seen first-hand: check these first if this breaks.
+            viewIds = listOf(
+                "com.instagram.android:id/video_container",
+                "com.instagram.android:id/video_states",
+                "com.instagram.android:id/clips_video_container",
+            ),
+            descriptionPrefixes = listOf("Reel by", "Video by", "Reel de", "Réel de", "Vidéo de"),
+            idsAboveFeed = listOf(
+                "com.instagram.android:id/layout_comment_thread_edittext",
+                "com.instagram.android:id/layout_comment_thread_edittext_multiline",
+            ),
+        ),
+    )
+
     /** Browser package to the view id of its address bar. */
     val browserAddressBars = mapOf(
         "com.android.chrome" to "com.android.chrome:id/url_bar",

@@ -13,6 +13,9 @@ class ShortVideoDetectorTest {
     private fun detect(screen: Screen, blocked: Set<Platform> = everything) =
         ShortVideoDetector.detect(screen, blocked)
 
+    private fun feedVideos(screen: Screen, blocked: Set<Platform> = everything) =
+        ShortVideoDetector.feedVideos(screen, blocked).map { it.bounds }
+
     // Player
 
     @Test
@@ -95,6 +98,80 @@ class ShortVideoDetectorTest {
     fun `Reels tab of a Facebook profile is ignored`() {
         val tab = Node(text = "Reels", isSelected = true, bounds = Bounds(270, 900, 540, 1000))
         assertNull(detect(FakeScreen(FACEBOOK, null to tab)))
+    }
+
+    // Videos inside a feed
+
+    @Test
+    fun `videos of the Instagram feed are located without leaving the app`() {
+        val first = Bounds(0, 100, 1080, 700)
+        val second = Bounds(0, 1000, 1080, 2300)
+        val screen = FakeScreen(
+            INSTAGRAM,
+            "$INSTAGRAM:id/video_container" to Node(bounds = first),
+            "$INSTAGRAM:id/video_container" to Node(bounds = second),
+        )
+        assertEquals(listOf(first, second), feedVideos(screen))
+        assertNull(detect(screen))
+    }
+
+    @Test
+    fun `video matching several ids is covered once`() {
+        val outer = Bounds(0, 500, 1080, 1700)
+        val screen = FakeScreen(
+            INSTAGRAM,
+            "$INSTAGRAM:id/video_container" to Node(bounds = outer),
+            "$INSTAGRAM:id/video_states" to Node(bounds = outer),
+            "$INSTAGRAM:id/clips_video_container" to Node(bounds = outer.copy(top = 520)),
+        )
+        assertEquals(listOf(outer), feedVideos(screen))
+    }
+
+    @Test
+    fun `stories, thumbnails and hidden videos are not covered`() {
+        val nodes = listOf(
+            Node(bounds = Bounds(0, 100, 1080, 2020)),
+            Node(bounds = Bounds(0, 500, 360, 980)),
+            Node(bounds = Bounds(0, 500, 1080, 1700), isVisible = false),
+            Node(bounds = Bounds(0, 500, 1080, 500)),
+        )
+        nodes.forEach {
+            val screen = FakeScreen(INSTAGRAM, "$INSTAGRAM:id/video_container" to it)
+            assertEquals(emptyList(), feedVideos(screen), it.toString())
+        }
+    }
+
+    @Test
+    fun `feed reel is recognised from its description, unlike a photo`() {
+        val bounds = Bounds(0, 500, 1080, 1700)
+        val descriptions = mapOf(
+            "Reel de quelqu.un, 12 J’aime" to listOf(bounds),
+            "Reel by someone, 12 likes" to listOf(bounds),
+            "Photo de quelqu.un, 12 J’aime" to emptyList(),
+            "Photo by someone who says: Reel by me" to emptyList(),
+        )
+        descriptions.forEach { (description, expected) ->
+            val screen = FakeScreen(INSTAGRAM, null to Node(description = description, bounds = bounds))
+            assertEquals(expected, feedVideos(screen), description)
+        }
+    }
+
+    @Test
+    fun `nothing is covered while comments are open on top of the feed`() {
+        val screen = FakeScreen(
+            INSTAGRAM,
+            "$INSTAGRAM:id/video_container" to Node(bounds = Bounds(0, 100, 1080, 700)),
+            "$INSTAGRAM:id/layout_comment_thread_edittext" to Node(bounds = Bounds(100, 2200, 900, 2300)),
+        )
+        assertEquals(emptyList(), feedVideos(screen))
+    }
+
+    @Test
+    fun `feed videos have their own switch`() {
+        val video = Node(bounds = Bounds(0, 500, 1080, 1700))
+        val screen = FakeScreen(INSTAGRAM, "$INSTAGRAM:id/video_container" to video)
+        assertEquals(emptyList(), feedVideos(screen, everything - Platform.INSTAGRAM_FEED_VIDEOS))
+        assertTrue(INSTAGRAM in ShortVideoDetector.packagesToWatch(setOf(Platform.INSTAGRAM_FEED_VIDEOS)))
     }
 
     // Whole apps

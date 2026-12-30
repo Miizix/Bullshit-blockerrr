@@ -9,6 +9,7 @@ val Platform.nameRes: Int
     get() = when (this) {
         Platform.YOUTUBE_SHORTS -> R.string.platform_youtube_shorts
         Platform.INSTAGRAM_REELS -> R.string.platform_instagram_reels
+        Platform.INSTAGRAM_FEED_VIDEOS -> R.string.platform_instagram_feed_videos
         Platform.TIKTOK -> R.string.platform_tiktok
         Platform.FACEBOOK_REELS -> R.string.platform_facebook_reels
         Platform.SNAPCHAT_SPOTLIGHT -> R.string.platform_snapchat_spotlight
@@ -21,6 +22,7 @@ val Platform.scopeRes: Int
     get() = when (this) {
         Platform.YOUTUBE_SHORTS -> R.string.scope_youtube_shorts
         Platform.INSTAGRAM_REELS -> R.string.scope_instagram_reels
+        Platform.INSTAGRAM_FEED_VIDEOS -> R.string.scope_instagram_feed_videos
         Platform.TIKTOK -> R.string.scope_tiktok
         Platform.FACEBOOK_REELS -> R.string.scope_facebook_reels
         Platform.SNAPCHAT_SPOTLIGHT -> R.string.scope_snapchat_spotlight

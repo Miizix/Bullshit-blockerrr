@@ -25,4 +25,7 @@ data class Bounds(val left: Int, val top: Int, val right: Int, val bottom: Int) 
     val width: Int get() = (right - left).coerceAtLeast(0)
     val height: Int get() = (bottom - top).coerceAtLeast(0)
     val centerY: Int get() = top + height / 2
+
+    operator fun contains(other: Bounds) =
+        other.left >= left && other.top >= top && other.right <= right && other.bottom <= bottom
 }
