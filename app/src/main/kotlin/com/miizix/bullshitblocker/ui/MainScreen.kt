@@ -26,6 +26,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,20 +62,34 @@ fun MainScreen(
     onShareReport: (String) -> Unit,
     onDiscardReport: () -> Unit,
 ) {
+    val (status, color) = when {
+        !state.isServiceRunning -> R.string.status_off to StatusColors.Unprotected
+        state.blocked.isEmpty() -> R.string.status_nothing_blocked to StatusColors.NothingBlocked
+        else -> R.string.status_on to StatusColors.Protected
+    }
+    val statusColor by animateColorAsState(color, label = "status")
+    val report = (analysis as? ScreenAnalysis.State.Done)?.report
+    val scrollState = rememberScrollState()
+
+    // The user has just been brought back here to see the report, at the top.
+    LaunchedEffect(report) { if (report != null) scrollState.scrollTo(0) }
+
     Column(
         Modifier
             .fillMaxSize()
+            // Stays put while the rest scrolls, or the content would show through the status bar.
+            .background(statusColor)
+            .statusBarsPadding()
             .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(scrollState),
     ) {
-        StatusBanner(state)
+        StatusBanner(state, stringResource(status), statusColor)
         if (!state.isServiceRunning) {
             Setup(showRestrictedSettingsHelp, onOpenAccessibilitySettings, onOpenAppInfo)
             HorizontalDivider(Modifier.padding(horizontal = 24.dp))
         }
-        // At the top: the user has just been brought back here to see it.
-        if (analysis is ScreenAnalysis.State.Done) {
-            AnalysisReport({ onShareReport(analysis.report) }, onDiscardReport)
+        if (report != null) {
+            AnalysisReport({ onShareReport(report) }, onDiscardReport)
             HorizontalDivider(Modifier.padding(horizontal = 24.dp))
         }
         SectionTitle(
@@ -88,7 +103,7 @@ fun MainScreen(
                 onSetBlocked = { onSetBlocked(platform, it) },
             )
         }
-        if (state.isServiceRunning && analysis !is ScreenAnalysis.State.Done) {
+        if (state.isServiceRunning && report == null) {
             HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
             AnalysisRequest(isWaiting = analysis is ScreenAnalysis.State.Waiting, onStartAnalysis)
         }
@@ -98,23 +113,15 @@ fun MainScreen(
 }
 
 @Composable
-private fun StatusBanner(state: MainUiState) {
-    val (status, color) = when {
-        !state.isServiceRunning -> R.string.status_off to StatusColors.Unprotected
-        state.blocked.isEmpty() -> R.string.status_nothing_blocked to StatusColors.NothingBlocked
-        else -> R.string.status_on to StatusColors.Protected
-    }
-    val background by animateColorAsState(color, label = "status")
-
+private fun StatusBanner(state: MainUiState, status: String, color: Color) {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(background)
-            .statusBarsPadding()
+            .background(color)
             .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 28.dp),
     ) {
         Text(
-            stringResource(status),
+            status,
             Modifier.semantics { heading() },
             color = Color.White,
             fontSize = 28.sp,

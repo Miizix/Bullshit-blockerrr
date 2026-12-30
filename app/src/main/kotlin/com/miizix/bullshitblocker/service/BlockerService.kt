@@ -23,9 +23,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Watches the apps the user chose to block and leaves short videos as soon as they show up.
@@ -62,7 +62,8 @@ class BlockerService : AccessibilityService() {
                 watchScreen()
             }
             scope.launch {
-                ScreenAnalysis.state.collectLatest { if (it == ScreenAnalysis.State.Waiting) analyzeScreen() }
+                // Not collectLatest: publishing the report changes the state, which would cancel us.
+                ScreenAnalysis.state.collect { if (it == ScreenAnalysis.State.Waiting) analyzeScreen() }
             }
         }
         _isRunning.value = true
@@ -168,6 +169,8 @@ class BlockerService : AccessibilityService() {
 
     private suspend fun analyzeScreen() {
         delay(ScreenAnalysis.DELAY_MS)
+        // The app may still be opening.
+        withTimeoutOrNull(5_000) { while (rootInActiveWindow == null) delay(250) }
         withContext(Dispatchers.Default) { ScreenAnalysis.complete(rootInActiveWindow) }
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
