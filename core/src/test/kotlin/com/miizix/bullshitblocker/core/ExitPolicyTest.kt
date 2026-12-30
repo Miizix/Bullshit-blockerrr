@@ -26,7 +26,10 @@ class ExitPolicyTest {
     @Test
     fun `gives the app time to react instead of going back twice`() {
         policy.onDetection(shorts, now = 0)
-        assertEquals(Decision(null, isNewBlock = false, recheckInMs = 600), policy.onDetection(shorts, now = 100))
+        assertEquals(
+            Decision(null, isNewBlock = false, recheckInMs = REACTION_MS - 100),
+            policy.onDetection(shorts, now = 100),
+        )
     }
 
     @Test

@@ -31,13 +31,13 @@
 
     <string name="setup_explanation">Pour repérer les vidéos courtes, l\'app doit voir ce qui s\'affiche dans les apps cochées ci-dessous et l\'adresse ouverte dans ton navigateur. C\'est le rôle du service d\'accessibilité.\n\nRien n\'est enregistré à part le nombre de blocages, et l\'app n\'a pas accès à Internet.</string>
     <string name="setup_enable">Activer dans les réglages</string>
-    <string name="setup_enable_hint">Choisis « Bullshit Blocker » dans la liste des services ou des apps installées, puis active-le.</string>
-    <string name="setup_restricted_title">Le bouton est grisé ?</string>
-    <string name="setup_restricted_explanation">Android protège les apps installées hors du Play Store. Essaie d\'abord d\'activer le service, puis ouvre les infos de l\'app, touche ⋮ en haut à droite et choisis « Autoriser les paramètres restreints ».</string>
+    <string name="setup_enable_hint">Choisis «\u00A0Bullshit Blocker\u00A0» dans la liste des services ou des apps installées, puis active-le.</string>
+    <string name="setup_restricted_title">Le bouton est grisé\u00A0?</string>
+    <string name="setup_restricted_explanation">Android protège les apps installées hors du Play Store. Essaie d\'abord d\'activer le service, puis ouvre les infos de l\'app, touche ⋮ en haut à droite et choisis «\u00A0Autoriser les paramètres restreints\u00A0».</string>
     <string name="setup_restricted_action">Ouvrir les infos de l\'app</string>
 
     <string name="platforms_title">Ce qui est bloqué</string>
 
-    <string name="overlay_title">%1$s, c\'est non.</string>
+    <string name="overlay_title">%1$s\u00A0?\nC\'est non.</string>
     <string name="overlay_count">%1$d fois aujourd\'hui</string>
 </resources>

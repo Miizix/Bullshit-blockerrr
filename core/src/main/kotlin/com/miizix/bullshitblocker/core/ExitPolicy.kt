@@ -38,11 +38,15 @@ class ExitPolicy {
     }
 
     companion object {
-        /** Time left for the app to play its exit animation before we try again. */
-        const val REACTION_MS = 700L
+        /**
+         * Time left for the app to go back before we try again. Generous on purpose: an app that is
+         * still starting is slow to react, and going back twice would close it. Meanwhile the short
+         * video is covered anyway.
+         */
+        const val REACTION_MS = 1_500L
 
         /** Short videos seen again within this delay are the same block, not a new one. */
-        const val SAME_BLOCK_MS = 3_000L
+        const val SAME_BLOCK_MS = 5_000L
 
         const val MAX_BACK_ATTEMPTS = 2
     }

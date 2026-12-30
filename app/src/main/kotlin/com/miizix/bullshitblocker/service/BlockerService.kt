@@ -122,7 +122,7 @@ class BlockerService : AccessibilityService() {
 
     companion object {
         /** Longer than [ExitPolicy.REACTION_MS], so that the screen stays covered between attempts. */
-        private const val OVERLAY_MS = 1_500L
+        private const val OVERLAY_MS = ExitPolicy.REACTION_MS + 500
 
         private val _isRunning = MutableStateFlow(false)
 

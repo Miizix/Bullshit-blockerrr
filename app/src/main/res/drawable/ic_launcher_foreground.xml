@@ -7,13 +7,13 @@
     android:viewportHeight="108">
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M45,38 L70,54 L45,70 Z" />
+        android:pathData="M43,33 L76,54 L43,75 Z" />
     <path
-        android:pathData="M36,36 L72,72"
-        android:strokeWidth="13"
+        android:pathData="M33,35 L71,73"
+        android:strokeWidth="11"
         android:strokeColor="@color/stop_red" />
     <path
-        android:pathData="M36,36 L72,72"
+        android:pathData="M33,35 L71,73"
         android:strokeWidth="5"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round" />
