@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    packageNames only lists ourselves so that the service starts deaf to every other app.
+    BlockerService then subscribes to the apps the user chose to block, and to no others.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled|typeViewSelected"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/service_description"
+    android:notificationTimeout="100"
+    android:packageNames="com.miizix.bullshitblocker"
+    android:settingsActivity="com.miizix.bullshitblocker.MainActivity"
+    android:summary="@string/service_summary" />
