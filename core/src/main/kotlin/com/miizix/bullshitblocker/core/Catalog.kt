@@ -70,28 +70,52 @@ internal object Catalog {
     class FeedVideos(
         val platform: Platform,
         val packageName: String,
-        val viewIds: List<String>,
-        /** How the app announces these videos to blind users. */
-        val descriptionPrefixes: List<String>,
-        /** Views that open on top of the feed, in the same window: covering videos would hide them. */
-        val idsAboveFeed: List<String>,
-    )
+        val videoIds: List<String>,
+        /** What the descriptions read out to blind users start with. Always in lower case. */
+        val descriptionStarts: Set<String>,
+        /** Texts to look up to find these descriptions. */
+        val descriptionLookups: List<String>,
+        /** Parts of a post other than its media: what they are in is a feed. */
+        val postIds: List<String>,
+        /** Stories, which cover the feed and stay accessible. */
+        val storyIds: List<String>,
+        /** Panels that slide over the bottom of the feed. */
+        val sheetIds: List<String>,
+        /** What is at the bottom of the comments, themselves in such a panel. */
+        val commentFieldIds: List<String>,
+        val navigationBarId: String,
+    ) {
+        val allIds get() = videoIds + postIds + storyIds + sheetIds + commentFieldIds + navigationBarId
+    }
 
+    /** Second-hand knowledge, from projects that automate Instagram: check it first if this breaks. */
     val feedVideos = listOf(
         FeedVideos(
             Platform.INSTAGRAM_FEED_VIDEOS,
             "com.instagram.android",
-            // Reported by other projects, never seen first-hand: check these first if this breaks.
-            viewIds = listOf(
+            videoIds = listOf(
                 "com.instagram.android:id/video_container",
                 "com.instagram.android:id/video_states",
                 "com.instagram.android:id/clips_video_container",
+                "com.instagram.android:id/carousel_video_media_group",
             ),
-            descriptionPrefixes = listOf("Reel by", "Video by", "Reel de", "Réel de", "Vidéo de"),
-            idsAboveFeed = listOf(
+            descriptionStarts = setOf("reel", "réel", "video", "vidéo", "hidden reel", "hidden video"),
+            descriptionLookups = listOf("reel", "réel", "vid"),
+            postIds = listOf(
+                "com.instagram.android:id/row_feed_button_like",
+                "com.instagram.android:id/row_feed_photo_profile_name",
+            ),
+            storyIds = listOf(
+                "com.instagram.android:id/reel_viewer_media_container",
+                "com.instagram.android:id/reel_viewer_progress_bar",
+                "com.instagram.android:id/reel_viewer_title",
+            ),
+            sheetIds = listOf("com.instagram.android:id/bottom_sheet_container_view"),
+            commentFieldIds = listOf(
                 "com.instagram.android:id/layout_comment_thread_edittext",
                 "com.instagram.android:id/layout_comment_thread_edittext_multiline",
             ),
+            navigationBarId = "com.instagram.android:id/tab_bar",
         ),
     )
 

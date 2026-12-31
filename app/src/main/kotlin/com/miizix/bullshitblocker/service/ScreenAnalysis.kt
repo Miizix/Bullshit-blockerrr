@@ -2,6 +2,8 @@ package com.miizix.bullshitblocker.service
 
 import android.view.accessibility.AccessibilityNodeInfo
 import com.miizix.bullshitblocker.core.Bounds
+import com.miizix.bullshitblocker.core.Platform
+import com.miizix.bullshitblocker.core.ShortVideoDetector
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,17 +33,20 @@ object ScreenAnalysis {
         _state.value = State.Idle
     }
 
-    internal fun complete(root: AccessibilityNodeInfo?) {
-        _state.value = root?.let { State.Done(describe(it)) } ?: State.Idle
+    internal fun complete(root: AccessibilityNodeInfo?, blocked: Set<Platform>) {
+        _state.value = root?.let { State.Done(describe(it, blocked)) } ?: State.Idle
     }
 
     /**
      * One line per view that could help recognise the screen. Texts and descriptions are personal,
      * so only the words of [KEYWORDS] found in them are reported.
      */
-    private fun describe(root: AccessibilityNodeInfo) = buildString {
+    private fun describe(root: AccessibilityNodeInfo, blocked: Set<Platform>) = buildString {
         val window = AccessibilityScreen(root)
         appendLine("${window.packageName} ${window.bounds.format()}")
+        ShortVideoDetector.feed(window, blocked)?.let { feed ->
+            appendLine("feed list=${feed.list?.bounds?.format()} area=${feed.area.format()} videos=${feed.videos.map { it.format() }}")
+        }
         var remaining = MAX_NODES
 
         fun visit(node: AccessibilityNodeInfo, depth: Int) {
@@ -49,7 +54,7 @@ object ScreenAnalysis {
             val id = node.viewIdResourceName?.substringAfter('/')
             val words = listOfNotNull(node.text, node.contentDescription).joinToString(" ")
                 .let { text -> KEYWORDS.filter { text.contains(it, ignoreCase = true) } }
-            if (id != null || words.isNotEmpty() || node.isScrollable) {
+            if (id != null || words.isNotEmpty() || node.isScrollable || node.isSurface) {
                 append(depth).append(' ').append(node.className?.toString()?.substringAfterLast('.'))
                 if (id != null) append(" #").append(id)
                 append(' ').append(node.screenBounds().format())

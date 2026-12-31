@@ -6,7 +6,7 @@ App Android qui ferme les vidéos courtes dès qu'elles s'affichent, sans bloque
 |---|---|---|---|
 | YouTube Shorts | Lecteur Shorts et onglet Shorts | `youtube.com/shorts` | Bonne |
 | Instagram Reels | Lecteur Reels et onglet Reels | `instagram.com/reel(s)` | Bonne |
-| Vidéos du fil Instagram | Recouvertes par un cache | Non | Incertaine |
+| Vidéos du fil Instagram | Recouvertes par un cache | Non | Moyenne |
 | TikTok | Toute l'app (Lite et Douyin compris) | `tiktok.com` | Très bonne |
 | Snapchat Spotlight | Lecteur Spotlight | `snapchat.com/spotlight` | Incertaine |
 | Facebook Reels | Onglet Reels seulement | `facebook.com/reel(s)` | Partielle |
@@ -36,11 +36,26 @@ les Reels du reste d'Instagram. Quand une vidéo courte est repérée :
 3. si la vidéo est toujours là après deux essais, ou si l'app ne contient que ça, il revient à
    l'écran d'accueil du téléphone.
 
-Les vidéos lues dans le fil Instagram n'ont pas d'écran à quitter. Un cache les recouvre et suit le
-défilement ; il laisse passer les gestes.
+### Dans le fil Instagram
+
+Ces vidéos n'ont pas d'écran à quitter : un cache les recouvre et laisse passer les gestes. Elles sont
+reconnues à leur identifiant, à leur description ou, à partir d'Android 16, au fait qu'elles jouent.
+
+Le fil appartient à une autre app, qui met quelques millisecondes à dire où il en est, et bien plus à
+dire ce qu'il contient. Trois choses se passent donc en parallèle :
+
+- [`FeedGuard`](app/src/main/kotlin/com/miizix/bullshitblocker/service/FeedGuard.kt) cherche les vidéos ;
+- il suit aussi la position du fil, à partir d'une seule vue ;
+- [`FeedCover`](app/src/main/kotlin/com/miizix/bullshitblocker/service/FeedCover.kt) dessine à chaque
+  image, d'après [`CoverPlanner`](core/src/main/kotlin/com/miizix/bullshitblocker/core/CoverPlanner.kt).
+
+Le principe : ce qui n'a pas encore été vérifié reste caché. En défilant vite, un voile couvre donc
+aussi le bord des photos, le temps de s'assurer que ce ne sont pas des vidéos. `FeedSimulation`, dans
+les tests, rejoue des défilements et compte les pixels de vidéo visibles.
 
 **Vie privée.** L'app n'a pas la permission Internet. Android ne lui transmet que les événements des
-apps cochées et des navigateurs, où seule la barre d'adresse est lue. Seuls les réglages et le
+apps cochées et des navigateurs, où seule la barre d'adresse est lue. Des autres apps, il ne regarde
+que le nom et la place à l'écran, pour gérer l'écran partagé. Seuls les réglages et le
 nombre de blocages sont enregistrés.
 
 ## Développer

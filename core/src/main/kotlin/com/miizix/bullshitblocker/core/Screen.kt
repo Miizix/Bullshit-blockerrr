@@ -10,6 +10,12 @@ interface Screen {
 
     /** Nodes whose text or content description contains [text], ignoring case. */
     fun nodesByText(text: String): List<Node>
+
+    /** The nodes around [node], closest first. */
+    fun ancestorsOf(node: Node): List<Node>
+
+    /** The nodes inside [node] whose pixels come from something like a video player. */
+    fun surfacesIn(node: Node): List<Node>
 }
 
 data class Node(
@@ -18,6 +24,7 @@ data class Node(
     val isVisible: Boolean = true,
     val isSelected: Boolean = false,
     val isFocused: Boolean = false,
+    val isScrollable: Boolean = false,
     val bounds: Bounds = Bounds(0, 0, 0, 0),
 )
 

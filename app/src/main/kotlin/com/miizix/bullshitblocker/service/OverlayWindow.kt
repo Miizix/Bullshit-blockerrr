@@ -12,11 +12,14 @@ import android.view.WindowManager.LayoutParams
  * permission.
  *
  * It never takes the focus, or it would receive the back action meant for the app underneath.
- * [letTouchesThrough] leaves that app usable.
+ * [letTouchesThrough] leaves that app usable: the view only hears that a touch started, through
+ * [android.view.MotionEvent.ACTION_OUTSIDE].
  */
 internal fun AccessibilityService.addOverlay(view: View, letTouchesThrough: Boolean) {
     var flags = LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_LAYOUT_IN_SCREEN
-    if (letTouchesThrough) flags = flags or LayoutParams.FLAG_NOT_TOUCHABLE
+    if (letTouchesThrough) {
+        flags = flags or LayoutParams.FLAG_NOT_TOUCHABLE or LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+    }
 
     val params = LayoutParams(
         LayoutParams.MATCH_PARENT,
