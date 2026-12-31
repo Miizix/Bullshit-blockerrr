@@ -55,6 +55,11 @@ class FeedGuard(private val service: AccessibilityService, private val requestSc
     val isActive: Boolean get() = live.value != null
     val isMoving: Boolean get() = isActive && !planner.isStill(System.nanoTime())
 
+    /** See [FeedCover.isSuspended]. */
+    fun suspend(isSuspended: Boolean) {
+        cover.isSuspended = isSuspended
+    }
+
     fun isIn(window: AppWindow) = live.value?.windowId == window.id
 
     /** Looks for a feed in [window], whose content has been loading into [screen] since [start]. */

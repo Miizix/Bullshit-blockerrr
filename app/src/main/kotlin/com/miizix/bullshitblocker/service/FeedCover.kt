@@ -27,12 +27,24 @@ class FeedCover(
     private val planner: CoverPlanner,
     private val onTouch: () -> Unit,
 ) {
-    private var view: CoverView? = null
+    private var view: FeedCoverView? = null
+
+    /** Null while there is nothing to cover. */
+    private var inFront: List<Bounds>? = null
+
+    /** While something else of ours is in front, which the covers would end up on top of. */
+    var isSuspended = false
+        set(value) {
+            field = value
+            if (value) removeView() else inFront?.let(::show)
+        }
 
     /** Shows the covers, except where something is [inFront] of the feed. */
     fun show(inFront: List<Bounds>) {
-        val view = view ?: CoverView(service, planner, onTouch).also {
-            service.addOverlay(it, letTouchesThrough = true)
+        this.inFront = inFront
+        if (isSuspended) return
+        val view = view ?: FeedCoverView(service, planner, onTouch).also {
+            service.addOverlay(it, Touches.THROUGH)
             view = it
         }
         view.inFront = inFront
@@ -45,6 +57,11 @@ class FeedCover(
     }
 
     fun hide() {
+        inFront = null
+        removeView()
+    }
+
+    private fun removeView() {
         view?.let {
             it.animate(false)
             service.removeOverlay(it)
@@ -69,7 +86,7 @@ class FeedCover(
 }
 
 @SuppressLint("ViewConstructor")
-private class CoverView(
+private class FeedCoverView(
     context: Context,
     private val planner: CoverPlanner,
     private val onTouch: () -> Unit,

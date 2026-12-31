@@ -42,4 +42,20 @@
         <item>Tes neurones font la ola.</item>
         <item>Pas de vidéo, pas de regrets.</item>
     </string-array>
+
+    <!-- Shown in place of a hidden feed. -->
+    <string-array name="home_phrases">
+        <item>Ici, il y avait un scroll infini.</item>
+        <item>Le fil est coupé. Toi, tu es connecté au réel.</item>
+        <item>Tu voulais voir quoi, au juste\u00A0?</item>
+        <item>Rien de neuf. Promis, on a vérifié.</item>
+        <item>Ton pouce est en congés payés.</item>
+        <item>Page volontairement laissée calme.</item>
+        <item>Zéro post. Cent pour cent de cerveau.</item>
+        <item>Tu peux secouer, il ne tombera rien.</item>
+        <item>Le fil continue sans toi. Il s\'en remettra.</item>
+        <item>Tu es à jour. Oui, sur tout.</item>
+        <item>Silence, un cerveau se repose.</item>
+        <item>Écris plutôt à quelqu\'un que tu aimes bien.</item>
+    </string-array>
 </resources>

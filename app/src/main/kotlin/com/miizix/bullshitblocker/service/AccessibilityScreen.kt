@@ -54,6 +54,19 @@ class AccessibilityScreen(private val root: AccessibilityNodeInfo) : Screen {
     override fun ancestorsOf(node: Node): List<Node> =
         generateSequence(sources[node]?.parent) { it.parent }.take(MAX_DEPTH).map(::nodeFor).toList()
 
+    override fun childrenOf(node: Node): List<Node> =
+        sources[node]?.children().orEmpty().map(::nodeFor).sortedBy { it.bounds.top }
+
+    override fun outline(): List<Node> = buildList {
+        fun visit(parent: AccessibilityNodeInfo, depth: Int) {
+            parent.children().forEach { child ->
+                val node = nodeFor(child).also(::add)
+                if (node.isVisible && node.bounds.fillsMostOf(bounds) && depth < MAX_DEPTH) visit(child, depth + 1)
+            }
+        }
+        visit(root, 0)
+    }
+
     /** What [surfacesIn] found. When set beforehand, it does not look any further. */
     var surfaces: List<AccessibilityNodeInfo>? = null
 
@@ -68,12 +81,14 @@ class AccessibilityScreen(private val root: AccessibilityNodeInfo) : Screen {
 
     /** The opposite of [sourceOf]. */
     fun nodeFor(source: AccessibilityNodeInfo) = Node(
+        name = source.viewIdResourceName?.substringAfterLast('/'),
         text = source.text?.toString(),
         description = source.contentDescription?.toString(),
         isVisible = source.isVisibleToUser,
         isSelected = source.isSelected,
         isFocused = source.isFocused,
         isScrollable = source.isScrollable,
+        canScrollBack = source.canScrollBack,
         bounds = source.screenBounds(),
     ).also { sources[it] = source }
 
@@ -107,6 +122,9 @@ class AccessibilityScreen(private val root: AccessibilityNodeInfo) : Screen {
 /** Whether this view shows pixels that something else draws, which in a feed means a video is playing. */
 internal val AccessibilityNodeInfo.isSurface: Boolean
     get() = className == "android.view.TextureView" || className == "android.view.SurfaceView"
+
+internal val AccessibilityNodeInfo.canScrollBack: Boolean
+    get() = AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD in actionList
 
 /** A copy for another thread to use: refreshing a node while someone else reads it is not safe. */
 @Suppress("DEPRECATION") // Its replacement requires Android 11.

@@ -41,6 +41,13 @@ internal object Catalog {
             ),
             listOf(WholeApp),
         ),
+        App(Platform.X_APP, setOf("com.twitter.android"), listOf(WholeApp)),
+        App(
+            Platform.X_VIDEOS,
+            setOf("com.twitter.android"),
+            // Second-hand, from how other blockers describe version 12.
+            listOf(NamedPlayer("ImmersiveVideo", "VideoTab")),
+        ),
         App(
             Platform.FACEBOOK_REELS,
             setOf("com.facebook.katana"),
@@ -66,10 +73,20 @@ internal object Catalog {
         ),
     )
 
-    /** Videos that play inside a feed. There is nothing to leave there, so they get covered instead. */
-    class FeedVideos(
-        val platform: Platform,
+    /**
+     * An app with feeds. There is nothing to leave there, so they get covered instead: the home page as
+     * a whole, and the videos of any other feed.
+     */
+    class FeedApp(
         val packageName: String,
+        val homePlatform: Platform,
+        val videosPlatform: Platform,
+        /** The tab of the home page, which goes back to its top when touched. */
+        val homeTabId: String,
+        /** The row at the top of the home page that opens stories. */
+        val storyTrayId: String,
+        /** Found on every page opened from another one. */
+        val backButtonId: String,
         val videoIds: List<String>,
         /** What the descriptions read out to blind users start with. Always in lower case. */
         val descriptionStarts: Set<String>,
@@ -85,14 +102,19 @@ internal object Catalog {
         val commentFieldIds: List<String>,
         val navigationBarId: String,
     ) {
-        val allIds get() = videoIds + postIds + storyIds + sheetIds + commentFieldIds + navigationBarId
+        val pageIds get() = postIds + storyIds + sheetIds + commentFieldIds + navigationBarId
+        val homeIds get() = listOf(homeTabId, storyTrayId, backButtonId)
     }
 
     /** Second-hand knowledge, from projects that automate Instagram: check it first if this breaks. */
-    val feedVideos = listOf(
-        FeedVideos(
-            Platform.INSTAGRAM_FEED_VIDEOS,
+    val feedApps = listOf(
+        FeedApp(
             "com.instagram.android",
+            homePlatform = Platform.INSTAGRAM_FEED,
+            videosPlatform = Platform.INSTAGRAM_FEED_VIDEOS,
+            homeTabId = "com.instagram.android:id/feed_tab",
+            storyTrayId = "com.instagram.android:id/reels_tray_container",
+            backButtonId = "com.instagram.android:id/action_bar_button_back",
             videoIds = listOf(
                 "com.instagram.android:id/video_container",
                 "com.instagram.android:id/video_states",
@@ -107,7 +129,9 @@ internal object Catalog {
             ),
             storyIds = listOf(
                 "com.instagram.android:id/reel_viewer_media_container",
+                "com.instagram.android:id/reel_viewer_image_view",
                 "com.instagram.android:id/reel_viewer_progress_bar",
+                "com.instagram.android:id/reel_viewer_timestamp",
                 "com.instagram.android:id/reel_viewer_title",
             ),
             sheetIds = listOf("com.instagram.android:id/bottom_sheet_container_view"),

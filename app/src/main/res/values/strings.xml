@@ -3,20 +3,26 @@
     <string name="app_name">Bullshit Blocker</string>
 
     <string name="service_summary">Ferme les vidéos courtes dès qu\'elles s\'affichent.</string>
-    <string name="service_description">Détecte les Shorts, Reels, TikTok et Spotlight à l\'écran et en sort aussitôt.\n\nLe service lit uniquement les apps que tu as choisi de bloquer et la barre d\'adresse de tes navigateurs. L\'app n\'a pas accès à Internet : rien ne quitte ton téléphone.</string>
+    <string name="service_description">Détecte les Shorts, Reels, TikTok, Spotlight et vidéos de X à l\'écran et en sort aussitôt.\n\nLe service lit uniquement les apps que tu as choisi de bloquer et la barre d\'adresse de tes navigateurs. L\'app n\'a pas accès à Internet : rien ne quitte ton téléphone.</string>
 
     <string name="platform_youtube_shorts">YouTube Shorts</string>
     <string name="platform_instagram_reels">Instagram Reels</string>
-    <string name="platform_instagram_feed_videos">Vidéos du fil Instagram</string>
+    <string name="platform_instagram_feed">Fil Instagram</string>
+    <string name="platform_instagram_feed_videos">Autres vidéos Instagram</string>
     <string name="platform_tiktok">TikTok</string>
+    <string name="platform_x_videos">Vidéos de X</string>
+    <string name="platform_x_app">X en entier</string>
     <string name="platform_facebook_reels">Facebook Reels</string>
     <string name="platform_snapchat_spotlight">Snapchat Spotlight</string>
     <string name="platform_other_apps">Likee, Kwai, Triller</string>
 
     <string name="scope_youtube_shorts">Les vidéos normales restent accessibles</string>
-    <string name="scope_instagram_reels">Messages, stories et fil restent accessibles</string>
-    <string name="scope_instagram_feed_videos">Un cache les recouvre pendant que tu défiles. Encore à l\'essai</string>
+    <string name="scope_instagram_reels">Messages et stories restent accessibles</string>
+    <string name="scope_instagram_feed">Un écran fixe le remplace, sous les stories</string>
+    <string name="scope_instagram_feed_videos">Dans les profils, ou dans le fil si tu le gardes. Le cache peut saccader</string>
     <string name="scope_tiktok">Toute l\'app et le site</string>
+    <string name="scope_x_videos">Le lecteur plein écran. Les posts restent accessibles</string>
+    <string name="scope_x_app">Toute l\'app et le site</string>
     <string name="scope_facebook_reels">Onglet Reels et site. Un reel ouvert depuis le fil peut passer</string>
     <string name="scope_snapchat_spotlight">Messages et stories restent accessibles</string>
     <string name="scope_other_apps">Toute l\'app et le site</string>
@@ -42,6 +48,7 @@
 
     <!-- "YouTube Shorts · blocage n° 12 aujourd'hui" -->
     <string name="overlay_caption">%1$s · blocage n°\u00A0%2$d aujourd\'hui</string>
+    <string name="home_cover_caption">Le fil est masqué. Stories et messages restent là.</string>
     <string name="feed_cover_label">Vidéo cachée</string>
 
     <string name="analysis_title">Une vidéo passe quand même\u00A0?</string>

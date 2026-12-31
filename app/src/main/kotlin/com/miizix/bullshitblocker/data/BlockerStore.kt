@@ -28,7 +28,8 @@ class BlockerStore(context: Context) {
     val blockedPlatforms: Flow<Set<Platform>> = dataStore.data
         .map { prefs ->
             val allowed = prefs[ALLOWED].orEmpty()
-            Platform.entries.filterNot { it.id in allowed }.toSet()
+            val optedIn = prefs[OPTED_IN].orEmpty()
+            Platform.entries.filter { if (it.blockedByDefault) it.id !in allowed else it.id in optedIn }.toSet()
         }
         .distinctUntilChanged()
 
@@ -36,8 +37,10 @@ class BlockerStore(context: Context) {
 
     suspend fun setBlocked(platform: Platform, blocked: Boolean) {
         dataStore.edit { prefs ->
-            val allowed = prefs[ALLOWED].orEmpty()
-            prefs[ALLOWED] = if (blocked) allowed - platform.id else allowed + platform.id
+            // Only what differs from the default is stored.
+            val key = if (platform.blockedByDefault) ALLOWED else OPTED_IN
+            val current = prefs[key].orEmpty()
+            prefs[key] = if (blocked == platform.blockedByDefault) current - platform.id else current + platform.id
         }
     }
 
@@ -56,8 +59,11 @@ class BlockerStore(context: Context) {
     )
 
     private companion object {
-        /** We store what is allowed, not what is blocked, so that new platforms start out blocked. */
+        /** We store what is allowed, not what is blocked, so that new platforms blocked by default start out blocked. */
         val ALLOWED = stringSetPreferencesKey("allowed_platforms")
+
+        /** The opposite, for those that are not. */
+        val OPTED_IN = stringSetPreferencesKey("opted_in_platforms")
         val TOTAL = intPreferencesKey("blocks_total")
         val DAY = longPreferencesKey("blocks_day")
         val DAY_COUNT = intPreferencesKey("blocks_day_count")

@@ -3,16 +3,20 @@ package com.miizix.bullshitblocker.core
 /** Recognises short video pages from what a browser shows in its address bar. */
 internal object ShortVideoUrl {
 
-    /** [address] may lack its scheme, as browsers hide it. */
-    fun platformOf(address: String): Platform? {
+    /** Every platform [address] belongs to. It may lack its scheme, as browsers hide it. */
+    fun platformsOf(address: String): List<Platform> {
         val url = address.trim().substringAfter("://")
-        if (url.any(Char::isWhitespace)) return null // A search, not an address.
+        if (url.any(Char::isWhitespace)) return emptyList() // A search, not an address.
 
         val host = url.takeWhile { it !in "/?#:" }.lowercase()
         val path = url.substringBefore('?').substringBefore('#')
             .split('/').drop(1).filter(String::isNotEmpty).map(String::lowercase)
 
-        return when {
+        if (host.isOn("x.com") || host.isOn("twitter.com")) {
+            // x.com/<user>/status/<id>/video/1 is the full screen player, which goes on to other videos.
+            return listOfNotNull(Platform.X_APP, Platform.X_VIDEOS.takeIf { path.getOrNull(3) == "video" })
+        }
+        val platform = when {
             host.isOn("tiktok.com") || host.isOn("douyin.com") -> Platform.TIKTOK
             host.isOn("youtube.com") ->
                 Platform.YOUTUBE_SHORTS.takeIf { path.firstOrNull() == "shorts" }
@@ -30,6 +34,7 @@ internal object ShortVideoUrl {
                 Platform.OTHER_APPS
             else -> null
         }
+        return listOfNotNull(platform)
     }
 
     private val REEL_PATHS = setOf("reel", "reels")

@@ -38,6 +38,7 @@ class BlockerService : AccessibilityService() {
     private val store by lazy { (application as BlockerApp).store }
     private val overlay by lazy { BlockOverlay(this) }
     private val feedGuard by lazy { FeedGuard(this, requestScan = { inspectionRequests.trySend(Unit) }) }
+    private val homeGuard by lazy { HomeGuard(this, requestLook = { inspectionRequests.trySend(Unit) }) }
     private val exitPolicy = ExitPolicy()
 
     /** Conflated: apps send events in bursts, and only what is on screen now matters. */
@@ -65,6 +66,7 @@ class BlockerService : AccessibilityService() {
             // Off the main thread: reading the screen blocks until the other app answers.
             scope.launch(Dispatchers.Default) { keepDoing { watchScreen() } }
             scope.launch(Dispatchers.Default) { keepDoing { feedGuard.follow() } }
+            scope.launch(Dispatchers.Default) { keepDoing { homeGuard.follow() } }
             scope.launch {
                 // Not collectLatest: publishing the report changes the state, which would cancel us.
                 ScreenAnalysis.state.collect { if (it == ScreenAnalysis.State.Waiting) analyzeScreen() }
@@ -85,6 +87,7 @@ class BlockerService : AccessibilityService() {
         scope = null
         overlay.hide()
         feedGuard.close()
+        homeGuard.close()
         return false
     }
 
@@ -115,8 +118,9 @@ class BlockerService : AccessibilityService() {
 
     private suspend fun watchScreen() {
         val news = when {
+            homeGuard.isAlert -> withTimeoutOrNull(PAUSE_WHEN_ALERT_MS) { inspectionRequests.receive() }
             // Videos may start in a feed without a word from its app.
-            feedGuard.isActive -> withTimeoutOrNull(FEED_CHECK_MS) { inspectionRequests.receive() }
+            feedGuard.isActive || homeGuard.isActive -> withTimeoutOrNull(FEED_CHECK_MS) { inspectionRequests.receive() }
             // Events come first, what they are about comes later: a window that shows up again is
             // announced before Android lists it.
             checksLeft > 0 -> withTimeoutOrNull(EXTRA_CHECK_MS) { inspectionRequests.receive() }
@@ -127,13 +131,14 @@ class BlockerService : AccessibilityService() {
         delay(
             when {
                 feedGuard.isMoving -> PAUSE_WHILE_MOVING_MS
-                feedGuard.isActive -> PAUSE_IN_FEED_AT_REST_MS
+                homeGuard.isAlert -> PAUSE_WHEN_ALERT_MS
+                feedGuard.isActive || homeGuard.isActive -> PAUSE_IN_FEED_AT_REST_MS
                 else -> PAUSE_MS
             },
         )
     }
 
-    /** Leaves short videos, and hides those that play inside a feed. */
+    /** Leaves short videos, and hides home feeds and the videos of others. */
     private suspend fun inspectScreen() {
         val windows = listOfNotNull(unlistedWindow()) + appWindows()
         // The notification shade or the lock screen is in front of everything. We are not told when
@@ -141,9 +146,11 @@ class BlockerService : AccessibilityService() {
         if (windows.isEmpty()) checksLeft = EXTRA_CHECKS
 
         var hasFeed = false
+        var hasHome = false
         for (window in windows) {
             if (window.isHidden) {
                 if (feedGuard.isIn(window)) hasFeed = true
+                if (homeGuard.isIn(window)) hasHome = true
                 continue
             }
             val start = System.nanoTime()
@@ -153,13 +160,17 @@ class BlockerService : AccessibilityService() {
 
             val detection = ShortVideoDetector.detect(screen, blocked)
             when {
-                detection == null -> if (!hasFeed) hasFeed = feedGuard.scan(window, screen, blocked, start)
+                detection == null -> when {
+                    !hasHome && homeGuard.look(window, screen, blocked) -> hasHome = true
+                    !hasFeed -> hasFeed = feedGuard.scan(window, screen, blocked, start)
+                }
                 window.isActive -> onDetection(detection)
                 // A back gesture would go to the app next to it.
                 window.sharesScreen -> onDetection(detection.copy(wholeApp = true))
             }
         }
         if (!hasFeed) feedGuard.clear()
+        if (!hasHome) homeGuard.clear()
     }
 
     private suspend fun onDetection(detection: Detection) {
@@ -177,6 +188,8 @@ class BlockerService : AccessibilityService() {
     }
 
     private fun leave(detection: Detection, exit: Exit) {
+        // The next page may well have a feed, whose covers would show on top of the block screen.
+        suspendCovers(true)
         overlay.show(detection.platform)
         performGlobalAction(
             when (exit) {
@@ -187,8 +200,14 @@ class BlockerService : AccessibilityService() {
         hideOverlay?.cancel()
         hideOverlay = scope?.launch {
             delay(OVERLAY_MS)
+            suspendCovers(false)
             overlay.fadeOut()
         }
+    }
+
+    private fun suspendCovers(isSuspended: Boolean) {
+        feedGuard.suspend(isSuspended)
+        homeGuard.suspend(isSuspended)
     }
 
     private fun recordBlock(platform: Platform) {
@@ -222,6 +241,7 @@ class BlockerService : AccessibilityService() {
         // Between two looks at the screen, to go easy on the battery and on the app being looked at.
         private const val PAUSE_MS = 100L
         private const val PAUSE_WHILE_MOVING_MS = 16L
+        private const val PAUSE_WHEN_ALERT_MS = 30L
         private const val PAUSE_IN_FEED_AT_REST_MS = 250L
 
         private val _isRunning = MutableStateFlow(false)

@@ -6,14 +6,18 @@ App Android qui ferme les vidéos courtes dès qu'elles s'affichent, sans bloque
 |---|---|---|---|
 | YouTube Shorts | Lecteur Shorts et onglet Shorts | `youtube.com/shorts` | Bonne |
 | Instagram Reels | Lecteur Reels et onglet Reels | `instagram.com/reel(s)` | Bonne |
-| Vidéos du fil Instagram | Recouvertes par un cache | Non | Moyenne |
+| Fil Instagram | Remplacé par un écran fixe, sous les stories | Non | Bonne |
+| Autres vidéos Instagram (profils, publications) | Recouvertes par un cache | Non | Moyenne |
 | TikTok | Toute l'app (Lite et Douyin compris) | `tiktok.com` | Très bonne |
+| Vidéos de X | Lecteur vidéo plein écran | `x.com/…/video/…` | Incertaine |
+| X en entier (à activer) | Toute l'app | `x.com`, `twitter.com` | Très bonne |
 | Snapchat Spotlight | Lecteur Spotlight | `snapchat.com/spotlight` | Incertaine |
 | Facebook Reels | Onglet Reels seulement | `facebook.com/reel(s)` | Partielle |
 | Likee, Kwai, Triller | Toute l'app | Sites correspondants | Incertaine |
 
-La fiabilité est une estimation : à part Instagram Reels, confirmé sur un vrai téléphone, la
-détection n'a été testée que sur des apps factices reprenant les identifiants des vraies.
+La fiabilité est une estimation : à part Instagram Reels et les caches sur les vidéos Instagram, vus
+sur un vrai téléphone, la détection n'a été testée que sur des apps factices reprenant les
+identifiants des vraies.
 
 Navigateurs reconnus : Chrome, Firefox, Brave, Edge, Samsung Internet, Opera, Vivaldi, DuckDuckGo.
 
@@ -36,9 +40,18 @@ les Reels du reste d'Instagram. Quand une vidéo courte est repérée :
 3. si la vidéo est toujours là après deux essais, ou si l'app ne contient que ça, il revient à
    l'écran d'accueil du téléphone.
 
-### Dans le fil Instagram
+### Le fil Instagram
 
-Ces vidéos n'ont pas d'écran à quitter : un cache les recouvre et laisse passer les gestes. Elles sont
+Android ne montre à l'app que ce qui est déjà à l'écran : impossible de savoir à l'avance quelle
+publication sera une vidéo. Plutôt que de courir après, le fil d'accueil est masqué en entier par un
+écran qui ne bouge pas ([`HomeGuard`](app/src/main/kotlin/com/miizix/bullshitblocker/service/HomeGuard.kt)).
+Il prend les gestes destinés au fil, qui ne défile donc plus. Tirer sur les stories le ferait quand même
+défiler : dans ce cas, elles sont masquées aussi, le temps de remonter le fil tout en haut.
+
+### Les autres vidéos Instagram
+
+Dans les profils et les publications ouvertes, un cache recouvre chaque vidéo et laisse passer les
+gestes. C'est aussi ce qui se passe dans le fil si on choisit de le garder. Les vidéos sont
 reconnues à leur identifiant, à leur description ou, à partir d'Android 16, au fait qu'elles jouent.
 
 Le fil appartient à une autre app, qui met quelques millisecondes à dire où il en est, et bien plus à

@@ -23,7 +23,7 @@ class ShortVideoUrlTest {
             "likee.video/@user" to Platform.OTHER_APPS,
         )
         expected.forEach { (address, platform) ->
-            assertEquals(platform, ShortVideoUrl.platformOf(address), address)
+            assertEquals(listOf(platform), ShortVideoUrl.platformsOf(address), address)
         }
     }
 
@@ -41,11 +41,20 @@ class ShortVideoUrlTest {
             "facebook.com/groups/reels",
             "snapchat.com/add/user",
             "nottiktok.com",
+            "netflix.com",
             "tiktok.com.example.org",
             "example.org/tiktok.com",
             "google.com/search?q=tiktok.com",
             "how to quit tiktok.com",
         )
-        addresses.forEach { assertEquals(null, ShortVideoUrl.platformOf(it), it) }
+        addresses.forEach { assertEquals(emptyList(), ShortVideoUrl.platformsOf(it), it) }
+    }
+
+    @Test
+    fun `X can be blocked as a whole or for its videos only`() {
+        listOf("x.com", "https://x.com/home", "mobile.twitter.com/user", "x.com/user/status/123", "x.com/user/status/123/photo/1")
+            .forEach { assertEquals(listOf(Platform.X_APP), ShortVideoUrl.platformsOf(it), it) }
+        listOf("x.com/user/status/123/video/1", "twitter.com/user/status/123/video/1?s=20")
+            .forEach { assertEquals(listOf(Platform.X_APP, Platform.X_VIDEOS), ShortVideoUrl.platformsOf(it), it) }
     }
 }

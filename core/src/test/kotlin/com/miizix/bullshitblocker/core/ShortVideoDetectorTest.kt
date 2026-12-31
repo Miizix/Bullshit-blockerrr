@@ -60,6 +60,24 @@ class ShortVideoDetectorTest {
         assertEquals(Platform.YOUTUBE_SHORTS, detect(screen)?.platform)
     }
 
+    @Test
+    fun `X player is detected by its name, even around a wide video`() {
+        listOf(FULL_SCREEN, Bounds(0, 900, 1080, 1500)).forEach {
+            val screen = FakeScreen(X, null to Node(name = "ImmersiveVideo", bounds = it))
+            assertEquals(Detection(Platform.X_VIDEOS, wholeApp = false), detect(screen, everything - Platform.X_APP))
+        }
+        val posts = FakeScreen(X, null to Node(name = "HomeTimeline", bounds = FULL_SCREEN))
+        assertNull(detect(posts, everything - Platform.X_APP))
+    }
+
+    @Test
+    fun `X video tab only counts once selected`() {
+        fun screen(isSelected: Boolean) =
+            FakeScreen(X, null to Node(name = "VideoTab", isSelected = isSelected, bounds = BOTTOM_TAB))
+        assertEquals(Platform.X_VIDEOS, detect(screen(isSelected = true), everything - Platform.X_APP)?.platform)
+        assertNull(detect(screen(isSelected = false), everything - Platform.X_APP))
+    }
+
     // Tabs
 
     @Test
@@ -247,11 +265,14 @@ class ShortVideoDetectorTest {
         val asked = mutableSetOf<String>()
         listOf(INSTAGRAM, YOUTUBE, FACEBOOK, SNAPCHAT, CHROME).forEach { app ->
             val screen = object : Screen by FakeScreen(app) {
-                override fun nodesById(viewId: String) = emptyList<Node>().also { asked += viewId }
+                // Without its tab, there is no home page to ask more about.
+                override fun nodesById(viewId: String) =
+                    listOf(homeTab).filter { it.first == viewId }.map { it.second }.also { asked += viewId }
                 override fun nodesByText(text: String) = emptyList<Node>().also { asked += text }
             }
             detect(screen)
             ShortVideoDetector.feed(screen, everything)
+            ShortVideoDetector.homeFeed(screen, everything)
             val lookups = ShortVideoDetector.lookupsFor(app, everything)
             assertEquals(asked, lookups.ids + lookups.texts, app)
             asked.clear()
@@ -266,7 +287,72 @@ class ShortVideoDetectorTest {
         assertTrue(INSTAGRAM in ShortVideoDetector.packagesToWatch(setOf(Platform.INSTAGRAM_FEED_VIDEOS)))
     }
 
+    // Home feed
+
+    private fun homeFeed(screen: Screen, blocked: Set<Platform> = everything) = ShortVideoDetector.homeFeed(screen, blocked)
+
+    private val tray = Node(bounds = Bounds(0, 150, 1080, 480), isScrollable = true)
+    private val homeTab = "$INSTAGRAM:id/feed_tab" to Node(isSelected = true, bounds = Bounds(0, 2300, 216, 2400))
+    private val tabBar = "$INSTAGRAM:id/tab_bar" to Node(bounds = Bounds(0, 2250, 1080, 2400))
+
+    @Test
+    fun `home feed is hidden from under its stories down to the tabs`() {
+        val screen = FakeScreen(
+            INSTAGRAM, "$INSTAGRAM:id/reels_tray_container" to tray, homeTab, tabBar,
+            ancestors = mapOf(tray to listOf(tray, LIST, WINDOW)),
+        )
+        assertEquals(HomeFeed(LIST, LIST.bounds.copy(bottom = 2250), tray.bounds, homeTab.second), homeFeed(screen))
+        assertNull(homeFeed(screen, everything - Platform.INSTAGRAM_FEED))
+    }
+
+    @Test
+    fun `home feed is hidden in split screen, where bars take up most of the window`() {
+        val list = LIST.copy(bounds = Bounds(0, 450, 1080, 980))
+        val stories = tray.copy(bounds = Bounds(0, 450, 1080, 750))
+        val screen = FakeScreen(
+            INSTAGRAM, "$INSTAGRAM:id/reels_tray_container" to stories, homeTab,
+            bounds = Bounds(0, 0, 1080, 1156),
+            ancestors = mapOf(stories to listOf(list)),
+        )
+        assertEquals(HomeFeed(list, list.bounds, stories.bounds, homeTab.second), homeFeed(screen))
+    }
+
+    @Test
+    fun `home feed is recognised by its tab once its stories are out of sight`() {
+        assertEquals(HomeFeed(LIST, LIST.bounds, stories = null, homeTab.second), homeFeed(feedScreen(homeTab)))
+        assertNull(homeFeed(feedScreen(homeTab.first to homeTab.second.copy(isSelected = false))))
+        assertNull(homeFeed(feedScreen()))
+    }
+
+    @Test
+    fun `stories are found even under another name, unless the feed was scrolled`() {
+        val row = Node(bounds = tray.bounds)
+        val post = Node(bounds = Bounds(0, 480, 1080, 2250))
+        assertEquals(row.bounds, homeFeed(feedScreen(homeTab, children = listOf(row, post)))?.stories)
+        assertNull(homeFeed(feedScreen(homeTab, children = listOf(post)))?.stories)
+
+        val name = "$INSTAGRAM:id/row_feed_photo_profile_name" to Node(bounds = Bounds(100, 180, 600, 240))
+        assertNull(homeFeed(feedScreen(homeTab, name, children = listOf(row, post)))?.stories)
+
+        val scrolled = LIST.copy(canScrollBack = true)
+        assertNull(homeFeed(feedScreen(homeTab, children = listOf(row, post), list = scrolled))?.stories)
+    }
+
+    @Test
+    fun `stories being watched and pages opened from home are left alone`() {
+        listOf("reel_viewer_title", "action_bar_button_back").forEach {
+            val node = "$INSTAGRAM:id/$it" to Node(bounds = Bounds(0, 100, 500, 200))
+            assertNull(homeFeed(feedScreen(homeTab, node)), it)
+        }
+    }
+
     // Whole apps
+
+    @Test
+    fun `X as a whole comes before its videos`() {
+        val screen = FakeScreen(X, null to Node(name = "ImmersiveVideo", bounds = FULL_SCREEN))
+        assertEquals(Detection(Platform.X_APP, wholeApp = true), detect(screen))
+    }
 
     @Test
     fun `TikTok is blocked entirely`() {
@@ -325,7 +411,12 @@ class ShortVideoDetectorTest {
         override val bounds: Bounds = FULL_SCREEN,
         private val ancestors: Map<Node, List<Node>> = emptyMap(),
         private val surfaces: List<Node> = emptyList(),
+        private val children: List<Node> = emptyList(),
     ) : Screen {
+        override fun childrenOf(node: Node) = children
+
+        override fun outline() = nodes.map { it.second }
+
         override fun ancestorsOf(node: Node) = ancestors[node].orEmpty()
 
         override fun surfacesIn(node: Node) = surfaces
@@ -339,14 +430,20 @@ class ShortVideoDetectorTest {
     }
 
     /** A feed with a post on screen, among other [nodes]. */
-    private fun feedScreen(vararg nodes: Pair<String?, Node>, surfaces: List<Node> = emptyList()): Screen {
+    private fun feedScreen(
+        vararg nodes: Pair<String?, Node>,
+        surfaces: List<Node> = emptyList(),
+        children: List<Node> = emptyList(),
+        list: Node = LIST,
+    ): Screen {
         val likeButton = Node(bounds = Bounds(0, 2210, 100, 2240))
         return FakeScreen(
             INSTAGRAM,
             "$INSTAGRAM:id/row_feed_button_like" to likeButton,
             *nodes,
-            ancestors = mapOf(likeButton to listOf(Node(bounds = Bounds(0, 2200, 1080, 2250)), LIST, WINDOW)),
+            ancestors = mapOf(likeButton to listOf(Node(bounds = Bounds(0, 2200, 1080, 2250)), list, WINDOW)),
             surfaces = surfaces,
+            children = children,
         )
     }
 
@@ -355,6 +452,7 @@ class ShortVideoDetectorTest {
         const val INSTAGRAM = "com.instagram.android"
         const val FACEBOOK = "com.facebook.katana"
         const val SNAPCHAT = "com.snapchat.android"
+        const val X = "com.twitter.android"
         const val CHROME = "com.android.chrome"
         val FULL_SCREEN = Bounds(0, 0, 1080, 2400)
         val WINDOW = Node(bounds = FULL_SCREEN)

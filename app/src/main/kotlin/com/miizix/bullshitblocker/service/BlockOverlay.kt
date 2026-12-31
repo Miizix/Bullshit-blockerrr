@@ -35,7 +35,7 @@ class BlockOverlay(private val service: AccessibilityService) {
         val newView = LayoutInflater.from(service).inflate(R.layout.block_overlay, null)
         newView.findViewById<TextView>(R.id.phrase).text = phrases.draw()
         newView.findViewById<TextView>(R.id.caption).setText(platform.nameRes)
-        service.addOverlay(newView, letTouchesThrough = false)
+        service.addOverlay(newView, Touches.TAKEN)
         view = newView
         animation = headbutt(newView).apply { start() }
     }

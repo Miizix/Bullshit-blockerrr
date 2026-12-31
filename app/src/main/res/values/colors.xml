@@ -3,6 +3,8 @@
     <color name="mascot_background">#FFC629</color>
     <color name="ink">#1B1B2F</color>
     <color name="window_background">#F4F5F7</color>
+    <color name="on_window_background">#1B1B2F</color>
+    <color name="on_window_background_secondary">#5B616C</color>
     <color name="feed_cover">#E9EBEF</color>
     <color name="on_feed_cover">#7A818D</color>
 </resources>

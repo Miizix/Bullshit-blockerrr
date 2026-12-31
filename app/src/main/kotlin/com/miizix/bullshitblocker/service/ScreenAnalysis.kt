@@ -44,6 +44,9 @@ object ScreenAnalysis {
     private fun describe(root: AccessibilityNodeInfo, blocked: Set<Platform>) = buildString {
         val window = AccessibilityScreen(root)
         appendLine("${window.packageName} ${window.bounds.format()}")
+        ShortVideoDetector.homeFeed(window, blocked)?.let { home ->
+            appendLine("home area=${home.area.format()} stories=${home.stories?.format()} canScrollBack=${home.list.canScrollBack}")
+        }
         ShortVideoDetector.feed(window, blocked)?.let { feed ->
             appendLine("feed list=${feed.list?.bounds?.format()} area=${feed.area.format()} videos=${feed.videos.map { it.format() }}")
         }

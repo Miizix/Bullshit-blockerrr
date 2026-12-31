@@ -22,13 +22,21 @@ data class FullScreenPlayer(val viewIds: List<String>) : Rule {
     override fun matches(screen: Screen) = viewIds.any { id ->
         screen.nodesById(id).any { it.isVisible && it.bounds.fillsMostOf(screen.bounds) }
     }
+}
 
-    private fun Bounds.fillsMostOf(window: Bounds) =
-        window.width > 0 && window.height > 0 &&
-            width >= window.width * MIN_COVERAGE && height >= window.height * MIN_COVERAGE
+/**
+ * The same, for apps made with Compose: there, names have no package and can only be found by going
+ * through the screen. The video may not fill it, but it is as wide. A tab only counts once selected.
+ */
+data class NamedPlayer(val names: Set<String>) : Rule {
+    constructor(vararg names: String) : this(names.toSet())
+
+    override fun matches(screen: Screen) = screen.outline().any {
+        it.name in names && it.isVisible && (it.isSelected || it.bounds.width >= screen.bounds.width * MIN_WIDTH)
+    }
 
     private companion object {
-        const val MIN_COVERAGE = 0.6
+        const val MIN_WIDTH = 0.6
     }
 }
 
